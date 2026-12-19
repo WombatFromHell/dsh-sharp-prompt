@@ -1,0 +1,8 @@
+# dsh-sharp-prompt: one host-level row. The persona is registered per agent on
+# that agent's own scope layer (nearest scope wins), so a host-level persona row
+# would be shadowed by every preset's dsh-persona entry — hence no config here.
+# The editable persona lives in ~/.dsh/plugins/dsh-sharp-prompt/config.yaml
+# (seeded on first load); a `config:` block here would override that file.
+- insert:
+    - id: sharp-prompt
+      name: 'dsh-sharp-prompt'

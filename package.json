@@ -1,0 +1,37 @@
+{
+  "name": "dsh-sharp-prompt",
+  "version": "1.0.0",
+  "description": "DeepSeek Harness plugin: make the configured terse persona the default system-prompt prefix for every agent.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "deepseek-harness",
+    "cordis",
+    "plugin",
+    "system-prompt",
+    "persona"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "test",
+    "LICENSE.md"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}

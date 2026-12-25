@@ -16,6 +16,8 @@ const { apply } = mod;
 const { DEFAULT_PROMPT } = await import("../lib/prompt-config.js");
 
 const handlers = [];
+const scopeDisposers = [];
+let sectionDisposals = 0;
 /** A cordis ctx stub reporting `presetId` as the session's agent preset. */
 const stubCtx = (presetId) => ({
   on: (event, handler) => handlers.push([event, handler]),
@@ -28,10 +30,14 @@ apply(stubCtx());
 /** Fire one agent/created through handler `index` and return its section specs. */
 function registerAgent(index = 0) {
   const specs = [];
-  handlers[index][1]({
+  const result = handlers[index][1]({
     agent: {
       session: {},
       ctx: {
+        // cordis scoped ctx: effect(fn) runs fn and owns the disposers it yields.
+        effect: (fn) => {
+          for (const dispose of fn() ?? []) scopeDisposers.push(dispose);
+        },
         systemPrompt: {
           getSectionOrder: (slot) => slot,
           section: (spec) => {
@@ -39,12 +45,17 @@ function registerAgent(index = 0) {
               ...spec,
               text: typeof spec.text === "function" ? spec.text() : spec.text,
             });
-            return () => {};
+            return () => {
+              sectionDisposals++;
+            };
           },
         },
       },
     },
   });
+  // `agent/created` is dispatched with ctx.serial: a truthy return bails the
+  // chain and silently skips every listener registered after this row.
+  assert.equal(result, undefined, "handler must return undefined (serial bail)");
   return specs;
 }
 
@@ -101,4 +112,12 @@ test("the agent preset selects its own prompt", () => {
   assert.equal(registerAgent(applyFor("chat"))[1].text, "chat-only");
   assert.equal(registerAgent(applyFor("standard"))[1].text, "base");
   assert.equal(registerAgent(applyFor(undefined))[1].text, "base");
+});
+
+test("section disposers run when the agent scope unloads", () => {
+  const before = sectionDisposals;
+  const all = scopeDisposers.splice(0);
+  assert.ok(all.length >= 2, "effect yielded the section disposers");
+  for (const dispose of all) dispose();
+  assert.equal(sectionDisposals, before + all.length);
 });

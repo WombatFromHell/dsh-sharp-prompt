@@ -57,7 +57,12 @@ export function apply(ctx, rowConfig) {
     const prompt = agent.ctx.systemPrompt;
     const register = (name, order, text) =>
       prompt.section({ name, order, text, interpolate: false });
-    const disposers = [
+    // The handler must return undefined: `agent/created` is dispatched with
+    // ctx.serial, which stops at the first truthy return and silently skips
+    // every listener registered after this row (dsh-better-edit never saw the
+    // event while this returned a disposer). Teardown is owned by the agent's
+    // own scope effect instead, so sections unwind when the agent is disposed.
+    agent.ctx.effect(() => [
       // Empty text drops the stock "You are an AI agent powered by…" opener.
       register(
         HARNESS_IDENTITY,
@@ -70,9 +75,6 @@ export function apply(ctx, rowConfig) {
         prompt.getSectionOrder("DEPLOYMENT_PERSONA_PREFIX"),
         () => fromRow ?? loadPrompt(configPath, presetOf()),
       ),
-    ];
-    return () => {
-      for (const dispose of disposers) dispose();
-    };
+    ]);
   });
 }

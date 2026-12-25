@@ -11,7 +11,8 @@ const configPath = join(home, "plugins", "dsh-sharp-prompt", "config.yaml");
 test.after(() => rmSync(home, { recursive: true, force: true }));
 
 process.env.DSH_HOME = home;
-const { apply } = await import("../index.js");
+const mod = await import("../index.js");
+const { apply } = mod;
 const { DEFAULT_PROMPT } = await import("../lib/prompt-config.js");
 
 const handlers = [];
@@ -82,6 +83,13 @@ test("a cordis row beats config.yaml; a blank row does not", () => {
     "Be terse.",
   );
   assert.equal(registerAgent(applyWith({}))[1].text, "Be terse.");
+});
+
+test("declares no row-level systemPrompt inject (it blocks sibling rows at boot)", () => {
+  assert.ok(
+    !(mod.inject ?? []).includes("systemPrompt"),
+    "resolve agent.ctx.systemPrompt lazily in the handler; a row-level inject couples boot and blocks dsh-better-edit",
+  );
 });
 
 test("the agent preset selects its own prompt", () => {

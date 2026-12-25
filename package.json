@@ -1,6 +1,6 @@
 {
   "name": "dsh-sharp-prompt",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "DeepSeek Harness plugin: make the configured terse persona the default system-prompt prefix for every agent.",
   "type": "module",
   "license": "MIT",

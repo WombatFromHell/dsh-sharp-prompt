@@ -9,7 +9,10 @@ import { dirname, join } from "node:path";
 import { DEFAULT_PROMPT, loadPrompt } from "./lib/prompt-config.js";
 
 export const name = "dsh-sharp-prompt";
-export const inject = ["systemPrompt"];
+// Deliberately no row-level `inject: ["systemPrompt"]`: the handler resolves
+// agent.ctx.systemPrompt lazily per agent, and a boot-time row inject here
+// couples this row's activation to every other systemPrompt consumer and
+// blocks sibling rows (dsh-better-edit failed to install) — do not re-add.
 
 // Section names are inlined because @deepseek-ai/dsh-system-prompt is not
 // resolvable from a profile plugin's node_modules.
